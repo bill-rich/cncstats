@@ -203,6 +203,32 @@ export CNC_AUTH_REQUIRED=false
 ./cncstats
 ```
 
+## Player feedback
+
+A small page at `/feedback` lets players sign in with Discord (scope `identify` only), file a bug report or feature request, and see the status of their requests. Each request becomes a Linear issue in a dedicated outside requests status that the factory never picks up. Linear is the source of truth for status; cncstats only stores which issue IDs each Discord user created.
+
+The feature is disabled unless every required variable is set. A single startup warning names the missing variables, and every `/feedback` route returns `503`. The rest of the server is unaffected.
+
+| Var | Required | Meaning |
+|---|---|---|
+| `DISCORD_CLIENT_ID` | yes | Discord application client ID |
+| `DISCORD_CLIENT_SECRET` | yes | Discord application client secret |
+| `DISCORD_REDIRECT_URL` | yes | Full callback URL, for example `https://host/feedback/callback` |
+| `FEEDBACK_SESSION_KEY` | yes | HMAC key for signing cookies, at least 32 bytes |
+| `LINEAR_API_KEY` | yes | Linear personal API key |
+| `LINEAR_REQUEST_TEAM_ID` | yes | Linear team ID that issues are created in |
+| `LINEAR_REQUEST_STATE_ID` | yes | Workflow state ID of the outside requests status |
+| `LINEAR_REQUEST_LABEL_ID` | no | Label ID added to every created issue |
+| `FEEDBACK_DIR` | no | Where the user to issue index is stored; default `$LOGS_DIR/feedback` |
+
+Operator setup:
+
+1. Create the outside requests status in the chosen Linear team.
+2. Copy its state ID into `LINEAR_REQUEST_STATE_ID`.
+3. Register `DISCORD_REDIRECT_URL` in the Discord app.
+
+Issues are never created without the configured state ID. Each player can file 5 requests in any rolling 24 hours.
+
 ## Docker
 
 Build the image:

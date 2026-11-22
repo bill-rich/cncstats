@@ -22,6 +22,7 @@ import (
 	"github.com/bill-rich/cncstats/pkg/bitparse"
 	"github.com/bill-rich/cncstats/pkg/coordinator"
 	"github.com/bill-rich/cncstats/pkg/crashfile"
+	"github.com/bill-rich/cncstats/pkg/feedback"
 	"github.com/bill-rich/cncstats/pkg/iniparse"
 	"github.com/bill-rich/cncstats/pkg/logfile"
 	"github.com/bill-rich/cncstats/pkg/mapfile"
@@ -537,6 +538,14 @@ func startWebServer(objectStore *iniparse.ObjectStore, powerStore *iniparse.Powe
 		router.GET("/coordinator/status", func(c *gin.Context) {
 			c.JSON(http.StatusOK, coordSrv.Status())
 		})
+	}
+
+	// Player feedback (Discord sign-in, Linear intake). Off unless fully configured.
+	if fbCfg, missing := feedback.LoadConfig(); len(missing) > 0 {
+		log.Warnf("feedback disabled, missing or invalid environment variables: %s", strings.Join(missing, ", "))
+		feedback.RegisterDisabled(router)
+	} else {
+		feedback.Register(router, fbCfg)
 	}
 
 	// Swagger UI (serves Swagger 2.0 interactive docs)
