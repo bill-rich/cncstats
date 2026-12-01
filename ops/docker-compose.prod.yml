@@ -1,0 +1,17 @@
+# Production settings for cncstats-east. ops/deploy-app.sh copies this to the server as
+# docker-compose.override.yml (which compose merges over docker-compose.yml), with IMAGE
+# replaced by the pushed build. Secrets are not here: deploy-app.sh writes them from
+# Secret Manager to /etc/cncstats/app.env (root only) on each deploy.
+services:
+  app:
+    image: IMAGE
+    restart: unless-stopped
+    env_file: /etc/cncstats/app.env
+    environment:
+      - CNC_AUTH_REQUIRED=true
+      # Player feedback page (/feedback): Discord login, requests filed in Linear.
+      - DISCORD_CLIENT_ID=1554174232219492403
+      - DISCORD_REDIRECT_URL=https://cncstats.computersrfun.org/feedback/callback
+      - LINEAR_REQUEST_TEAM_ID=bcc2d739-f202-48a5-91af-20b4b1ef83e7
+      - LINEAR_REQUEST_STATE_ID=490663d1-72a4-4adf-82ab-5bc383b6c862
+      - LINEAR_REQUEST_LABEL_ID=9d70ed02-9c35-4b80-9d26-560d9616cc84
